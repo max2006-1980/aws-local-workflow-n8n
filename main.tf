@@ -182,38 +182,19 @@ resource "aws_instance" "instance" {
   # 8. Install Terraform, Docker, kubectl and Helm
   # ------------------------------------------------
 
-  provisioner "remote-exec" {
-    inline = [
-      "set -eu",
-      "sudo apt-get update -y",
-      "sudo apt-get install -y unzip jq curl ca-certificates docker.io",
-      "sudo systemctl enable --now docker",
-      "sudo usermod -aG docker ubuntu",
-
-      # Terraform 1.10.4
-      "cd /tmp",
-      "curl -fsSLo terraform.zip https://releases.hashicorp.com/terraform/1.10.4/terraform_1.10.4_linux_amd64.zip",
-      "unzip -o terraform.zip",
-      "sudo install -m 0755 terraform /usr/local/bin/terraform",
-      "rm -f terraform.zip terraform",
-      "terraform version",
-
-      # Install kubectl
-      "KUBECTL_VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)",
-      "curl -fsSLo kubectl https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/amd64/kubectl",
-      "sudo install -m 0755 kubectl /usr/local/bin/kubectl",
-      "rm -f kubectl",
-      "kubectl version --client",
-
-      # Helm v3.17.3
-      "curl -fsSLo helm.tar.gz https://get.helm.sh/helm-v3.17.3-linux-amd64.tar.gz",
-      "tar -xzf helm.tar.gz",
-      "sudo install -m 0755 linux-amd64/helm /usr/local/bin/helm",
-      "rm -rf helm.tar.gz linux-amd64",
-      "helm version"
-    ]
+  provisioner "file" {
+  source      = "${path.module}/scripts/install-tools.sh"
+  destination = "/tmp/install-tools.sh"
   }
 
+  provisioner "remote-exec" {
+  inline = [
+    "chmod +x /tmp/install-tools.sh",
+    "sudo bash /tmp/install-tools.sh",
+    "rm -f /tmp/install-tools.sh"
+    ]
+  }
+  
   # ------------------------------------------------
   # 9. Upload Kind Terraform module
   # ------------------------------------------------
