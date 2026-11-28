@@ -1,8 +1,7 @@
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/43454341-1bc2-450e-a5fe-53f92b2c85e6" />
 
 
-
-## AWS | Kind-Template-Application
+## AWS | Kind & N8N
 A reference blueprint for end-to-end automation of infrastructure and AI application deployment using GitLab, Terraform, AWS, Kubernetes (kind), and an LLM-based RAG stack.
 Designed primarily for local development, rapid prototyping, and demo environments, this model ensures fast iteration, reproducibility, and a seamless developer experience. 🐳🤖
 
