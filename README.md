@@ -1,4 +1,5 @@
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/43454341-1bc2-450e-a5fe-53f92b2c85e6" />
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/fd4d9926-baf0-4e41-ad87-850db04d9f2c" />
+
 
 
 ## AWS | Kind & N8N
