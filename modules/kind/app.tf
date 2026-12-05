@@ -18,30 +18,3 @@ resource "helm_release" "argo_events" {
   ]
 }
 
-resource "helm_release" "oneuptime" {
-  name             = "oneuptime"
-  repository       = "https://helm-chart.oneuptime.com"
-  chart            = "oneuptime"
-  version          = "14.0.78"
-  namespace        = "oneuptime"
-  create_namespace = true
-
-  atomic          = true
-  cleanup_on_fail = true
-  wait            = true
-  timeout         = 1200
-
-  values = [
-    yamlencode({
-      host         = "uptime.crypterio.co"
-      httpProtocol = "https"
-
-      global = {
-        storageClass = "standard"
-      }
-    })
-  ]
-
-  depends_on = [helm_release.argo_events]
-}
-
