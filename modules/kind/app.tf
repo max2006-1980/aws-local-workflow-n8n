@@ -18,3 +18,20 @@ resource "helm_release" "argo_events" {
   ]
 }
 
+resource "helm_release" "n8n" {
+  name       = "n8n"
+  repository = "oci://ghcr.io/n8n-io/n8n-helm-chart"
+  chart      = "n8n"
+  version    = "2.0.0"
+
+  namespace        = "n8n"
+  create_namespace = true
+
+  wait    = true
+  atomic  = true
+  timeout = 600
+
+  depends_on = [
+    helm_release.argo_events
+  ]
+}
