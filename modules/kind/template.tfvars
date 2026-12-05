@@ -8,4 +8,5 @@ worker_count = 0
 ssh_allowed_cidr = "18.133.40.11/32"
 n8n_encryption_key = "5a8fc21f085ddc591de70acfbbdd710c9adf4f131eece49137fd6acce2f00bb3"
 n8n_runner_token   = "HDwmjDqzuniCVHhCWKybLnPrWQOJdW/y2m0f/Om8yVo="
+n8n_postgres_password = "q1w2e3r4100@xo"
 
