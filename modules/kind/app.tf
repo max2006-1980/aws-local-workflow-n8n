@@ -18,9 +18,8 @@ resource "helm_release" "argo_events" {
   ]
 }
 
-
 resource "helm_release" "n8n_postgresql" {
-  name      = "n8n-postgresql"
+  name       = "n8n-postgresql"
   repository = "oci://registry-1.docker.io/bitnamicharts"
   chart      = "postgresql"
   version    = "16.7.27"
@@ -31,6 +30,18 @@ resource "helm_release" "n8n_postgresql" {
   values = [
     yamlencode({
       architecture = "standalone"
+
+      global = {
+        security = {
+          allowInsecureImages = true
+        }
+      }
+
+      image = {
+        registry   = "docker.io"
+        repository = "bitnamilegacy/postgresql"
+        tag        = "17.6.0-debian-12-r4"
+      }
 
       auth = {
         username = "n8n"
