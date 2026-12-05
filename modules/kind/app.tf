@@ -1,5 +1,5 @@
 
-### ---  Application  --- ### 
+### --- Argo Events --- ###
 resource "helm_release" "argo_events" {
   name             = "argo-events"
   repository       = "https://argoproj.github.io/argo-helm"
@@ -18,6 +18,8 @@ resource "helm_release" "argo_events" {
   ]
 }
 
+
+### --- n8n PostgreSQL --- ###
 resource "helm_release" "n8n_postgresql" {
   name       = "n8n-postgresql"
   repository = "oci://registry-1.docker.io/bitnamicharts"
@@ -26,6 +28,10 @@ resource "helm_release" "n8n_postgresql" {
 
   namespace        = "n8n"
   create_namespace = true
+
+  wait    = true
+  atomic  = true
+  timeout = 600
 
   values = [
     yamlencode({
@@ -59,14 +65,50 @@ resource "helm_release" "n8n_postgresql" {
     })
   ]
 
-  wait    = true
-  timeout = 600
-
   depends_on = [
     helm_release.argo_events
   ]
 }
 
+
+### --- n8n Database Secret --- ###
+resource "kubernetes_secret_v1" "n8n_db_password" {
+  metadata {
+    name      = "n8n-db-password"
+    namespace = "n8n"
+  }
+
+  type = "Opaque"
+  data = {
+    password = var.n8n_postgres_password
+  }
+
+  depends_on = [
+    helm_release.n8n_postgresql
+  ]
+}
+
+
+### --- n8n Core Secrets --- ###
+resource "kubernetes_secret_v1" "n8n_core_secrets" {
+  metadata {
+    name      = "n8n-core-secrets"
+    namespace = "n8n"
+  }
+
+  type = "Opaque"
+  data = {
+    N8N_ENCRYPTION_KEY      = var.n8n_encryption_key
+    N8N_RUNNERS_AUTH_TOKEN  = var.n8n_runner_token
+  }
+
+  depends_on = [
+    helm_release.n8n_postgresql
+  ]
+}
+
+
+### --- n8n Application --- ###
 resource "helm_release" "n8n" {
   name       = "n8n"
   repository = "oci://ghcr.io/n8n-io/n8n-helm-chart"
@@ -76,8 +118,13 @@ resource "helm_release" "n8n" {
 
   create_namespace = true
 
+  wait    = true
+  atomic  = true
+  timeout = 600
+
   values = [
     yamlencode({
+
       queueMode = {
         enabled            = true
         workerReplicaCount = 1
@@ -92,18 +139,20 @@ resource "helm_release" "n8n" {
 
       database = {
         type     = "postgresdb"
-        host     = "YOUR_POSTGRES_SERVICE"
+        host     = "n8n-postgresql.n8n.svc.cluster.local"
         port     = 5432
         database = "n8n"
         schema   = "public"
         user     = "n8n"
+
+        passwordSecret = {
+          name = "n8n-db-password"
+          key  = "password"
+        }
       }
 
       secretRefs = {
-        env = {
-          N8N_ENCRYPTION_KEY      = var.n8n_encryption_key
-          N8N_RUNNERS_AUTH_TOKEN = var.n8n_runner_token
-        }
+        existingSecret = "n8n-core-secrets"
       }
 
       config = {
@@ -112,12 +161,10 @@ resource "helm_release" "n8n" {
     })
   ]
 
-  wait    = true
-  atomic  = true
-  timeout = 600
-
   depends_on = [
     helm_release.argo_events,
+    helm_release.n8n_postgresql,
+    kubernetes_secret_v1.n8n_db_password,
     kubernetes_secret_v1.n8n_core_secrets
   ]
 }
