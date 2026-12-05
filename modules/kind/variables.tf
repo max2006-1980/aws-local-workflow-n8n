@@ -43,3 +43,14 @@ variable "ingress_nginx_namespace" {
   default     = "ingress-nginx"
 }
 
+variable "n8n_encryption_key" {
+  description = "n8n encryption key"
+  type        = string
+  sensitive   = true
+}
+
+variable "n8n_runner_token" {
+  description = "n8n task runner authentication token"
+  type        = string
+  sensitive   = true
+}
