@@ -199,7 +199,7 @@ resource "helm_release" "n8n" {
 
       redis = {
         enabled = true
-        host    = "YOUR_REDIS_SERVICE"
+        host    = "n8n-redis-headless.n8n.svc.cluster.local"
         port    = 6379
       }
 
