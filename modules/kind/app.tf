@@ -18,6 +18,44 @@ resource "helm_release" "argo_events" {
   ]
 }
 
+
+resource "helm_release" "n8n_postgresql" {
+  name      = "n8n-postgresql"
+  repository = "oci://registry-1.docker.io/bitnamicharts"
+  chart      = "postgresql"
+  version    = "16.7.27"
+
+  namespace        = "n8n"
+  create_namespace = true
+
+  values = [
+    yamlencode({
+      architecture = "standalone"
+
+      auth = {
+        username = "n8n"
+        password = var.n8n_postgres_password
+        database = "n8n"
+      }
+
+      primary = {
+        persistence = {
+          enabled      = true
+          storageClass = "standard"
+          size         = "10Gi"
+        }
+      }
+    })
+  ]
+
+  wait    = true
+  timeout = 600
+
+  depends_on = [
+    helm_release.argo_events
+  ]
+}
+
 resource "helm_release" "n8n" {
   name       = "n8n"
   repository = "oci://ghcr.io/n8n-io/n8n-helm-chart"
