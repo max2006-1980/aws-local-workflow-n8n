@@ -48,6 +48,12 @@ variable "n8n_postgres_password" {
   sensitive = true
 }
 
+variable "n8n_redis_password" {
+  description = "Redis authentication password for n8n"
+  type        = string
+  sensitive   = true
+}
+
 variable "n8n_encryption_key" {
   description = "n8n encryption key"
   type        = string
