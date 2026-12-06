@@ -1,7 +1,6 @@
 <img width="1676" height="1118" alt="image" src="https://github.com/user-attachments/assets/e725634b-cc2d-482c-872b-c51743b8ee0f" />
 
 
-
 ## AWS | Local N8N Workflow
 A reference blueprint for end-to-end automation of infrastructure and AI application deployment using GitLab, Terraform, AWS, Kubernetes (kind), and an LLM-based RAG stack.
 Designed primarily for local development, rapid prototyping, and demo environments, this model ensures fast iteration, reproducibility, and a seamless developer experience. 🐳🤖
